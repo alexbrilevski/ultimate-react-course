@@ -1,3 +1,4 @@
+import { useState } from "react";
 import FormAddFriend from "../features/FormAddFriend";
 import FormSplitBill from "../features/FormSplitBill";
 import FriendsList from "../features/FriendsList";
@@ -25,14 +26,29 @@ const initialFriends = [
 ];
 
 export default function App() {
+  const [friends, setFriends] = useState(initialFriends);
+  const [showAddFriend, setShowAddFriend] = useState(false);
+  const [selectedFriend, setSelectedFriend] = useState(null);
+
+  function handleShowAddFriend() {
+    setShowAddFriend((show) => !show);
+  }
+
+  function handleAddFriend(friend) {
+    setFriends((friends) => [...friends, friend]);
+    setShowAddFriend(false);
+  }
+
   return (
     <div className="app">
       <div className="sidebar">
-        <FriendsList friends={initialFriends} />
+        <FriendsList friends={friends} />
 
-        <FormAddFriend />
+        {showAddFriend && <FormAddFriend onAddFriend={handleAddFriend} />}
 
-        <Button>Add friend</Button>
+        <Button onClick={handleShowAddFriend}>
+          {showAddFriend ? "Close" : "Add friend"}
+        </Button>
       </div>
 
       <FormSplitBill />

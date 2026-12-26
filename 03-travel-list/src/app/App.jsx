@@ -40,7 +40,7 @@ function App() {
         onToggleItem={handleToggleItem}
         onClearList={handleClearList}
       />
-      <Stats />
+      <Stats items={items} />
     </div>
   );
 }

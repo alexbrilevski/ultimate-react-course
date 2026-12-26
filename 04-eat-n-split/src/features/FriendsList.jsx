@@ -1,8 +1,10 @@
 import Button from "../shared/Button";
 
-function Friend({ friend }) {
+function Friend({ friend, selectedFriend, onSelect }) {
+  const isSelected = selectedFriend?.id === friend.id;
+
   return (
-    <li>
+    <li className={isSelected ? "selected" : ""}>
       <img src={friend.image} alt={friend.name} />
       <h3>{friend.name}</h3>
 
@@ -18,16 +20,27 @@ function Friend({ friend }) {
       )}
       {friend.balance === 0 && <p>You and {friend.name} are even</p>}
 
-      <Button>Select</Button>
+      <Button onClick={() => onSelect(friend)}>
+        {isSelected ? "Close" : "Select"}
+      </Button>
     </li>
   );
 }
 
-export default function FriendsList({ friends }) {
+export default function FriendsList({
+  friends,
+  selectedFriend,
+  onSelectFriend,
+}) {
   return (
     <ul>
       {friends.map((friend) => (
-        <Friend key={friend.id} friend={friend} />
+        <Friend
+          key={friend.id}
+          friend={friend}
+          selectedFriend={selectedFriend}
+          onSelect={onSelectFriend}
+        />
       ))}
     </ul>
   );

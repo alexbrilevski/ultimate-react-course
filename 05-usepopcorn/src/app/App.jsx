@@ -3,9 +3,10 @@ import NavBar from "./components/NavBar";
 import Search from "../shared/components/search/Search";
 import NumResults from "../shared/components/search/NumResults";
 import Box from "../shared/components/box/Box";
+import MovieList from "../features/movieList/MovieList";
 import WatchedSummary from "../features/watchedMovies/WatchedSummary";
 import WatchedMoviesList from "../features/watchedMovies/WatchedMoviesList";
-import MovieList from "../features/movieList/MovieList";
+import StarRating from "../shared/components/starRating/StarRating";
 
 const tempMovieData = [
   {
@@ -74,6 +75,7 @@ export default function App() {
         <Box>
           <WatchedSummary watched={watched} />
           <WatchedMoviesList watched={watched} />
+          <StarRating />
         </Box>
       </main>
     </>

@@ -7,6 +7,8 @@ import MovieList from "../features/movieList/MovieList";
 import WatchedSummary from "../features/watchedMovies/WatchedSummary";
 import WatchedMoviesList from "../features/watchedMovies/WatchedMoviesList";
 import StarRating from "../shared/components/starRating/StarRating";
+import Loader from "../shared/components/loader/Loader";
+import ErrorMessage from "../shared/components/errorMessage/ErrorMessage";
 
 const tempMovieData = [
   {
@@ -61,20 +63,38 @@ export default function App() {
   const [query, setQuery] = useState("");
   const [movies, setMovies] = useState([]);
   const [watched, setWatched] = useState(tempWatchedData);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     async function fetchMovies() {
-      const res = await fetch(
-        `http://www.omdbapi.com/?apikey=${apiKey}&s=${query}`,
-      );
+      try {
+        setIsLoading(true);
+        setError("");
 
-      const data = await res.json();
+        const res = await fetch(
+          `http://www.omdbapi.com/?apikey=${apiKey}&s=${query}`,
+        );
 
-      setMovies(data.Search);
+        if (!res.ok)
+          throw new Error("Something went wrong with fetching movies");
+
+        const data = await res.json();
+
+        if (data.Response === "False") throw new Error("Movie not found");
+
+        setMovies(data.Search);
+        setError("");
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setIsLoading(false);
+      }
     }
 
     if (query.length < 3) {
       setMovies([]);
+      setError("");
       return;
     }
 
@@ -90,7 +110,9 @@ export default function App() {
 
       <main className="main">
         <Box>
-          <MovieList movies={movies} />
+          {isLoading && <Loader />}
+          {!isLoading && !error && <MovieList movies={movies} />}
+          {error && <ErrorMessage message={error} />}
         </Box>
 
         <Box>

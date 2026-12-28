@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import NavBar from "./components/NavBar";
 import Search from "../shared/components/search/Search";
 import NumResults from "../shared/components/search/NumResults";
@@ -55,10 +55,31 @@ const tempWatchedData = [
   },
 ];
 
+const apiKey = process.env.REACT_APP_OMDB_APIKEY;
+
 export default function App() {
   const [query, setQuery] = useState("");
-  const [movies, setMovies] = useState(tempMovieData);
+  const [movies, setMovies] = useState([]);
   const [watched, setWatched] = useState(tempWatchedData);
+
+  useEffect(() => {
+    async function fetchMovies() {
+      const res = await fetch(
+        `http://www.omdbapi.com/?apikey=${apiKey}&s=${query}`,
+      );
+
+      const data = await res.json();
+
+      setMovies(data.Search);
+    }
+
+    if (query.length < 3) {
+      setMovies([]);
+      return;
+    }
+
+    fetchMovies();
+  }, [query]);
 
   return (
     <>

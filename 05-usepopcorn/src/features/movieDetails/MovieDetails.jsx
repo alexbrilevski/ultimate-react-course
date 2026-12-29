@@ -34,6 +34,20 @@ export default function MovieDetails({ selectedMovieId, onCloseMovie }) {
     getMovieDetails();
   }, [selectedMovieId]);
 
+  useEffect(() => {
+    function callback(e) {
+      if (e.key === "Escape") {
+        onCloseMovie();
+      }
+    }
+
+    document.addEventListener("keydown", callback);
+
+    return function () {
+      document.removeEventListener("keydown", callback);
+    };
+  }, [onCloseMovie]);
+
   return (
     <div className="details">
       {isLoading ? (

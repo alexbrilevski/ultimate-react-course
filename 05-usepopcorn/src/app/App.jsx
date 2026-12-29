@@ -6,7 +6,6 @@ import Box from "../shared/components/box/Box";
 import MovieList from "../features/movieList/MovieList";
 import WatchedSummary from "../features/watchedMovies/WatchedSummary";
 import WatchedMoviesList from "../features/watchedMovies/WatchedMoviesList";
-import StarRating from "../shared/components/starRating/StarRating";
 import Loader from "../shared/components/loader/Loader";
 import ErrorMessage from "../shared/components/errorMessage/ErrorMessage";
 import MovieDetails from "../features/movieDetails/MovieDetails";

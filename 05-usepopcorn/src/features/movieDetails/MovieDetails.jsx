@@ -43,10 +43,19 @@ export default function MovieDetails({ selectedMovieId, onCloseMovie }) {
 
     document.addEventListener("keydown", callback);
 
-    return function () {
+    return () => {
       document.removeEventListener("keydown", callback);
     };
   }, [onCloseMovie]);
+
+  useEffect(() => {
+    if (!title) return;
+    document.title = `Movie | ${title}`;
+
+    return () => {
+      document.title = "usePopcorn";
+    };
+  }, [title]);
 
   return (
     <div className="details">

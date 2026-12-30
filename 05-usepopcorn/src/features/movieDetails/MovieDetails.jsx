@@ -78,9 +78,13 @@ export default function MovieDetails({
       year,
       poster,
       imdbRating: Number(imdbRating),
-      runtime: Number(runtime.split(" ").at(0)),
+      runtime: !Number.isNaN(Number(runtime.split(" ").at(0)))
+        ? Number(runtime.split(" ").at(0))
+        : 0,
       userRating,
     };
+
+    console.log(newWatchedMovie);
 
     onAddWatchedMovie(newWatchedMovie);
     onCloseMovie();

@@ -21,6 +21,8 @@ export default function App() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const abortController = new AbortController();
+
     async function fetchMovies() {
       try {
         setIsLoading(true);
@@ -28,6 +30,7 @@ export default function App() {
 
         const res = await fetch(
           `http://www.omdbapi.com/?apikey=${apiKey}&s=${query}`,
+          { signal: abortController.signal },
         );
 
         if (!res.ok)
@@ -40,7 +43,10 @@ export default function App() {
         setMovies(data.Search);
         setError("");
       } catch (err) {
-        setError(err.message);
+        if (err.name !== "AbortError") {
+          console.error(err.message);
+          setError(err.message);
+        }
       } finally {
         setIsLoading(false);
       }
@@ -53,6 +59,10 @@ export default function App() {
     }
 
     fetchMovies();
+
+    return () => {
+      abortController.abort();
+    };
   }, [query]);
 
   function handleSelectMovie(id) {

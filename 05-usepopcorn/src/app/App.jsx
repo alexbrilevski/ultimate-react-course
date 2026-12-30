@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useMovies } from "../shared/hooks/useMovies";
+import { useLocalStorageState } from "../shared/hooks/useLocalStorageState";
 import NavBar from "./components/NavBar";
 import Search from "../shared/components/search/Search";
 import NumResults from "../shared/components/search/NumResults";
@@ -9,20 +11,13 @@ import WatchedMoviesList from "../features/watchedMovies/WatchedMoviesList";
 import Loader from "../shared/components/loader/Loader";
 import ErrorMessage from "../shared/components/errorMessage/ErrorMessage";
 import MovieDetails from "../features/movieDetails/MovieDetails";
-import { useMovies } from "../shared/hooks/useMovies";
 
 export default function App() {
   const [query, setQuery] = useState("");
-  const [watched, setWatched] = useState(() => {
-    const storedValue = localStorage.getItem("watched");
-    return storedValue ? JSON.parse(storedValue) : [];
-  });
   const [selectedMovieId, setSelectedMovieId] = useState(null);
-  const { movies, isLoading, error } = useMovies(query);
 
-  useEffect(() => {
-    localStorage.setItem("watched", JSON.stringify(watched));
-  }, [watched]);
+  const [watched, setWatched] = useLocalStorageState([], "watched");
+  const { movies, isLoading, error } = useMovies(query);
 
   function handleSelectMovie(id) {
     setSelectedMovieId((selectedId) => (selectedId === id ? null : id));

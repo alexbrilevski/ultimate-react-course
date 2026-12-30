@@ -1,13 +1,27 @@
 import { useEffect, useState } from "react";
 import Loader from "../../shared/components/loader/Loader";
+import StarRating from "../../shared/components/starRating/StarRating";
 
 const apiKey = process.env.REACT_APP_OMDB_APIKEY;
 
-export default function MovieDetails({ selectedMovieId, onCloseMovie }) {
+export default function MovieDetails({
+  selectedMovieId,
+  watched,
+  onAddWatchedMovie,
+  onCloseMovie,
+}) {
   const [movie, setMovie] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const [userRating, setUserRating] = useState("");
+  const isWatched = watched
+    .map((movie) => movie.imdbID)
+    .includes(selectedMovieId);
+  const watchedUserRating = watched.find(
+    (movie) => movie.imdbID === selectedMovieId,
+  )?.userRating;
   const {
     Title: title,
+    Year: year,
     Poster: poster,
     Runtime: runtime,
     imdbRating,
@@ -57,6 +71,21 @@ export default function MovieDetails({ selectedMovieId, onCloseMovie }) {
     };
   }, [title]);
 
+  function handleAddToWatchedList() {
+    const newWatchedMovie = {
+      imdbID: selectedMovieId,
+      title,
+      year,
+      poster,
+      imdbRating: Number(imdbRating),
+      runtime: Number(runtime.split(" ").at(0)),
+      userRating,
+    };
+
+    onAddWatchedMovie(newWatchedMovie);
+    onCloseMovie();
+  }
+
   return (
     <div className="details">
       {isLoading ? (
@@ -82,6 +111,29 @@ export default function MovieDetails({ selectedMovieId, onCloseMovie }) {
           </header>
 
           <section>
+            <div className="rating">
+              {!isWatched ? (
+                <>
+                  <StarRating
+                    maxRating={10}
+                    size={24}
+                    onSetRating={setUserRating}
+                  />
+                  {userRating > 0 && (
+                    <button
+                      className="btn-add"
+                      onClick={handleAddToWatchedList}
+                    >
+                      + Add to list
+                    </button>
+                  )}
+                </>
+              ) : (
+                <p>
+                  You rated with movie {watchedUserRating} <span>⭐️</span>
+                </p>
+              )}
+            </div>
             <p>
               <em>{plot}</em>
             </p>

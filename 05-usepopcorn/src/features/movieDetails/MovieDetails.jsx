@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Loader from "../../shared/components/loader/Loader";
 import StarRating from "../../shared/components/starRating/StarRating";
 
@@ -13,6 +13,9 @@ export default function MovieDetails({
   const [movie, setMovie] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [userRating, setUserRating] = useState("");
+
+  const countRef = useRef(0);
+
   const isWatched = watched
     .map((movie) => movie.imdbID)
     .includes(selectedMovieId);
@@ -71,6 +74,10 @@ export default function MovieDetails({
     };
   }, [title]);
 
+  useEffect(() => {
+    if (userRating) countRef.current++;
+  }, [userRating]);
+
   function handleAddToWatchedList() {
     const newWatchedMovie = {
       imdbID: selectedMovieId,
@@ -82,9 +89,8 @@ export default function MovieDetails({
         ? Number(runtime.split(" ").at(0))
         : 0,
       userRating,
+      countRatingDecisions: countRef.current,
     };
-
-    console.log(newWatchedMovie);
 
     onAddWatchedMovie(newWatchedMovie);
     onCloseMovie();

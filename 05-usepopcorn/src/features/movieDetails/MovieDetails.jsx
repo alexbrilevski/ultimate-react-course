@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Loader from "../../shared/components/loader/Loader";
 import StarRating from "../../shared/components/starRating/StarRating";
+import { useKey } from "../../shared/hooks/useKey";
 
 const apiKey = process.env.REACT_APP_OMDB_APIKEY;
 
@@ -52,20 +53,6 @@ export default function MovieDetails({
   }, [selectedMovieId]);
 
   useEffect(() => {
-    function callback(e) {
-      if (e.key === "Escape") {
-        onCloseMovie();
-      }
-    }
-
-    document.addEventListener("keydown", callback);
-
-    return () => {
-      document.removeEventListener("keydown", callback);
-    };
-  }, [onCloseMovie]);
-
-  useEffect(() => {
     if (!title) return;
     document.title = `Movie | ${title}`;
 
@@ -77,6 +64,8 @@ export default function MovieDetails({
   useEffect(() => {
     if (userRating) countRef.current++;
   }, [userRating]);
+
+  useKey("Escape", onCloseMovie);
 
   function handleAddToWatchedList() {
     const newWatchedMovie = {

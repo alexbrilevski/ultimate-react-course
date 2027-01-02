@@ -63,6 +63,12 @@ const reducer = (state, action) => {
       };
     case "restart":
       return { ...initState, questions: state.questions, status: "ready" };
+    case "tick":
+      return {
+        ...state,
+        secondsRemaining: state.secondsRemaining - 1,
+        status: state.secondsRemaining === 0 ? "finished" : state.status,
+      };
     default:
       throw new Error("Action unkonwn");
   }
@@ -111,7 +117,7 @@ function App() {
               dispatch={dispatch}
             />
             <footer>
-              <Timer secondsRemaining={secondsRemaining} />
+              <Timer secondsRemaining={secondsRemaining} dispatch={dispatch} />
               <NextButton
                 answer={answer}
                 numQuestions={numQuestions}

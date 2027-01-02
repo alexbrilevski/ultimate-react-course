@@ -3,6 +3,7 @@ import Header from "./components/Header";
 import Loader from "../shared/Loader";
 import Error from "../shared/Error";
 import StartScreen from "../features/quiz/StartScreen";
+import Progress from "../features/quiz/Progress";
 import Question from "../features/quiz/Question";
 import Timer from "../features/quiz/Timer";
 import NextButton from "../features/quiz/NextButton";
@@ -16,6 +17,8 @@ const initState = {
   status: "loading",
   index: 0,
   answer: null,
+  points: 0,
+  highscore: 0,
   secondsRemaining: null,
 };
 
@@ -39,9 +42,15 @@ const reducer = (state, action) => {
         secondsRemaining: state.questions.length * SECS_PER_QUESTION,
       };
     case "newAnswer":
+      const question = state.questions.at(state.index);
+
       return {
         ...state,
         answer: action.payload,
+        points:
+          action.payload === question.correctOption
+            ? state.points + question.points
+            : state.points,
       };
     case "nextQuestion":
       return { ...state, index: state.index + 1, answer: null };
@@ -49,6 +58,8 @@ const reducer = (state, action) => {
       return {
         ...state,
         status: "finished",
+        highscore:
+          state.points > state.highscore ? state.points : state.highscore,
       };
     case "restart":
       return { ...initState, questions: state.questions, status: "ready" };
@@ -58,10 +69,16 @@ const reducer = (state, action) => {
 };
 
 function App() {
-  const [{ questions, status, index, answer, secondsRemaining }, dispatch] =
-    useReducer(reducer, initState);
+  const [
+    { questions, status, index, answer, points, highscore, secondsRemaining },
+    dispatch,
+  ] = useReducer(reducer, initState);
 
   const numQuestions = questions.length;
+  const maxPossiblePoints = questions.reduce(
+    (prev, cur) => prev + cur.points,
+    0,
+  );
 
   useEffect(function () {
     fetch("http://localhost:9000/questions")
@@ -81,6 +98,13 @@ function App() {
         )}
         {status === "active" && (
           <>
+            <Progress
+              index={index}
+              numQuestions={numQuestions}
+              points={points}
+              maxPossiblePoints={maxPossiblePoints}
+              answer={answer}
+            />
             <Question
               question={questions[index]}
               answer={answer}
@@ -97,7 +121,14 @@ function App() {
             </footer>
           </>
         )}
-        {status === "finished" && <FinishScreen dispatch={dispatch} />}
+        {status === "finished" && (
+          <FinishScreen
+            points={points}
+            maxPossiblePoints={maxPossiblePoints}
+            highscore={highscore}
+            dispatch={dispatch}
+          />
+        )}
       </main>
     </div>
   );
